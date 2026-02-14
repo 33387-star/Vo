@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocab ฉบับยัยบ๊อง</title>
+
+<style>
+body{font-family:sans-serif;background:#fff0f6;padding:20px;}
+h1{text-align:center;color:#ff1493;}
+input,button{
+  padding:10px;margin:5px 0;width:100%;font-size:16px;
+}
+button{background:#ff69b4;color:white;border:none;cursor:pointer;}
+.card{
+  background:white;padding:15px;margin-top:10px;
+  border-radius:10px;box-shadow:0 0 5px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+<body>
+
+<h1>Vocab ฉบับยัยบ๊อง 💅🔥</h1>
+
+<input type="text" id="word" placeholder="คำศัพท์">
+<input type="text" id="meaning" placeholder="ความหมาย">
+<button onclick="addWord()">เพิ่มคำศัพท์</button>
+
+<input type="text" id="search" placeholder="ค้นหา...">
+<div id="list"></div>
+
+<script>
+
+const defaultVocab = [
+
+{word:"ดื้อสบู่",meaning:"มอมแมม เหมือนไม่อาบน้ำ"},
+{word:"หน้าบ้วนรองพื้น",meaning:"รองพื้นไม่ติดหน้า"},
+{word:"อิมแพ็ค",meaning:"แพนิค ตกใจแรง"},
+{word:"สวยแบบธรรมชาติระดับภัยพิบัติ",meaning:"หน้าอุบาก ธรรมชาติลงโทษ"},
+{word:"หนังศีรษะเป็นมิตรกับรังแค",meaning:"หัวลอกปรก มีรังแคเยอะ"},
+{word:"ตาสลัดมาสคาร่า",meaning:"แต่งปุ๊บหลุดปั๊บ มาสคาร่าร่วง"},
+{word:"ดวงตาสำลักดอลลี่อาย",meaning:"ดอลลี่อายไม่เหมาะกับรูปตา"},
+{word:"งานผิวมะกรูด",meaning:"หน้าเป็นรูขุมขนชัด"},
+{word:"ริมฝีปากปฏิเสธลิปมัน",meaning:"ปากแห้ง แตกเป็นขุย"},
+{word:"รักแร้ต้านโรลออน",meaning:"กลิ่นตัวแรง โรลออนไม่อยู่"},
+{word:"หน้าสำลักคุชชั่น",meaning:"คุชชั่นไม่ติดหน้า"},
+{word:"ฟันเกษตร",meaning:"ฟันเหลือง"},
+{word:"ผมดื้อหัว",meaning:"ผมไม่ล้าง ไม่หวี ยุ่งเหยิง"},
+{word:"โหนกแก้มทะลักกับบลัชออน",meaning:"ปัดแก้มเยอะเกินไป"},
+{word:"คิ้วมีพระเป็นไอดอล",meaning:"คิ้วไม่มีหรือโก่งสูงเกินไป"},
+
+{word:"แฟด",meaning:"มาก เยอะแยะ ล้นหลาม"},
+{word:"พัด",meaning:"เปลี่ยนเรื่อง"},
+{word:"สติล่าแม็คคาร์ทนี่",meaning:"ไม่มีสติ สมองเบลอ"},
+{word:"ดาวหางอัลเลย์",meaning:"ขี้"},
+{word:"เท่าไรเวอร์",meaning:"ขอยก ไม่ไหวแล้ว"},
+{word:"แอนนาซุย",meaning:"ยุแหย่ เหนื่อย"},
+{word:"โคตรเฉลย",meaning:"นินทาคนแล้วเขามา"},
+{word:"Think plus",meaning:"คิดบวก"},
+{word:"บ้วบสมาย",meaning:"อวยยิ้ม"},
+{word:"จะล่าแบ้",meaning:"จะบ้า"},
+{word:"ยมราช",meaning:"อ่อม ไม่สนุก"},
+{word:"กัญชิโกะ ฮิรูชิเอะ",meaning:"กัญชา"},
+{word:"ไนกี้",meaning:"ปากเบี้ยว"},
+{word:"สารตั้งต้น",meaning:"ผู้คิด ตัวต้น ตัวเริ่ม"},
+{word:"วิเวียนเวสต์วูด",meaning:"เวียนหัว"},
+{word:"เม็ดเยอะ",meaning:"เรื่องเยอะ เรื่องมาก"},
+{word:"จัดระบบ",meaning:"สั่งสอน"},
+{word:"อย่าเล่นกับระบบ",meaning:"อย่าลองดี"},
+{word:"ติดแกลม",meaning:"ติดหรู ลูกคุณหนู"},
+{word:"ฟีลๆ",meaning:"กลาง ๆ ไม่ถึงกับแย่"},
+{word:"อาจจะยังน้า",meaning:"ปฏิเสธอ้อม ๆ สะมุน ๆ"},
+{word:"แว่นมานี่มา",meaning:"หนุ่มแว่นหล่อถูกใจ"},
+{word:"เริ่ดเลยล่ะ",meaning:"ดีเลย ปังเลย"},
+{word:"แพ้เสียงในหัว",meaning:"ไม่ควรทำแต่ดันทำ"},
+{word:"โอเลิฟมายจ๊อบ",meaning:"บูสต์ก่อนทำงานที่รัก"},
+{word:"คนไทยคนแรก",meaning:"ประชดคนที่คิดว่าตัวเองเก่ง"},
+{word:"อ้วม",meaning:"คนที่รักมากเอ็นดู"},
+{word:"เทสมาก",meaning:"ชอบมาก ตรงสเปก"},
+{word:"Birth but with me",meaning:"เกิดแต่กับฉัน"},
+{word:"ซีเสิร์ฟ",meaning:"ทำดีทำถึง"},
+{word:"มันจะไอนั้น",meaning:"ฟินจนพูดไม่ออก"},
+{word:"เหมือนสิ่งนั้นมาก",meaning:"เหมือนเป็นแฟนกันมาก"},
+{word:"ขอคนเข้าใจ",meaning:"ขอคนที่คิดเหมือนกัน"},
+{word:"สมองไหล",meaning:"ฟินจนไม่ไหวแล้ว"},
+{word:"เหยิน",meaning:"ฟินมากกลั้นยิ้มไม่ได้"},
+{word:"ฮ็อบ",meaning:"เขินหนักแต่ต้องกลั้นฟิน"},
+{word:"เคมีที่อ.อุ๊ตามหา",meaning:"สองคนนี้เหมาะกันมาก"},
+{word:"ทุกคนเงียบ",meaning:"ฟินมาก ขอพื้นที่ฟิน"},
+{word:"สารตั้งต้น (ตัวต้นเรื่อง)",meaning:"ตัวต้นเรื่อง"},
+
+{word:"เกย์กึง",meaning:"เกย์ที่แมนในที่สาธารณะ แต่สาวตอนอยู่บ้าน"},
+{word:"เกย์กระป๋อง",meaning:"เกย์ไซซ์มินิ"},
+{word:"เกย์จ็อกกิ้ง",meaning:"แต่งชุดออกกำลังกายแต่ไม่ได้ออกจริง"},
+{word:"เกย์โกกิ",meaning:"เกย์ที่โบกรองพื้นหน้า"}
+
+];
+
+let vocab = JSON.parse(localStorage.getItem("vocabFull")) || defaultVocab;
+
+function save(){
+  localStorage.setItem("vocabFull",JSON.stringify(vocab));
+}
+
+function addWord(){
+  const word=document.getElementById("word").value.trim();
+  const meaning=document.getElementById("meaning").value.trim();
+  if(word && meaning){
+    vocab.unshift({word,meaning});
+    save();
+    render();
+    document.getElementById("word").value="";
+    document.getElementById("meaning").value="";
+  }
+}
+
+function render(){
+  const search=document.getElementById("search").value.toLowerCase();
+  const list=document.getElementById("list");
+  list.innerHTML="";
+  vocab
+  .filter(v=>v.word.toLowerCase().includes(search) || v.meaning.toLowerCase().includes(search))
+  .forEach(v=>{
+    list.innerHTML+=`
+      <div class="card">
+        <b>${v.word}</b><br>${v.meaning}
+      </div>
+    `;
+  });
+}
+
+document.getElementById("search").addEventListener("input",render);
+render();
+
+</script>
+
+</body>
+</html>
